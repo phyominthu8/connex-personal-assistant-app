@@ -18,6 +18,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.tint,
+        tabBarInactiveTintColor: colors.muted,
         headerShown: false,
         tabBarButton: HapticTab,
           tabBarLabelStyle: { fontSize: compact ? 10 : 11, fontWeight: "600" },
@@ -36,28 +37,28 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Calendar",
-          tabBarIcon: ({ color }) => <IconSymbol size={24} name="calendar" color={typeof color === "string" ? color : colors.foreground} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={24} name="calendar" color={typeof color === "string" ? color : colors.muted} />,
         }}
       />
       <Tabs.Screen
         name="tasks"
         options={{
           title: "Tasks",
-          tabBarIcon: ({ color }) => <IconSymbol size={24} name="checkmark.circle.fill" color={typeof color === "string" ? color : colors.foreground} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={24} name="checkmark.circle.fill" color={typeof color === "string" ? color : colors.muted} />,
         }}
       />
       <Tabs.Screen
         name="projects"
         options={{
           title: "Projects",
-          tabBarIcon: ({ color }) => <IconSymbol size={24} name="folder.fill" color={typeof color === "string" ? color : colors.foreground} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={24} name="folder.fill" color={typeof color === "string" ? color : colors.muted} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color }) => <IconSymbol size={24} name="gearshape.fill" color={typeof color === "string" ? color : colors.foreground} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={24} name="gearshape.fill" color={typeof color === "string" ? color : colors.muted} />,
         }}
       />
     </Tabs>

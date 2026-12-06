@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createEntityId } from "@/lib/entity-id";
 
 export type LocalMilestone = { id: string; projectId: string; title: string; color: string; description?: string; dueDate: string; reminderAt?: string; completed: boolean };
 export type LocalProject = { id: string; title: string; description?: string; startDate?: string; endDate?: string; type: "personal" | "work" | "team" | "other"; status: "active" | "completed" | "on_hold" | "archived"; color: string; icon: string };
@@ -19,7 +20,7 @@ export function ProjectStoreProvider({ children }: { children: ReactNode }) {
   const reload = async () => { const [p, m] = await Promise.all([AsyncStorage.getItem(PROJECTS_STORAGE_KEY), AsyncStorage.getItem(MILESTONES_STORAGE_KEY)]); setProjects(parse(p, seedProjects)); setMilestones(parse(m, seedMilestones)); };
   useEffect(() => { reload().catch(() => undefined).finally(() => setHydrated(true)); }, []);
   const persist = async (nextProjects: LocalProject[], nextMilestones = milestones) => { setProjects(nextProjects); setMilestones(nextMilestones); await Promise.all([AsyncStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(nextProjects)), AsyncStorage.setItem(MILESTONES_STORAGE_KEY, JSON.stringify(nextMilestones))]); };
-  const value = useMemo<Store>(() => ({ projects, milestones, hydrated, reload, addProject: async (input) => persist([{ ...input, id: `p-${Date.now()}` }, ...projects]), updateProject: async (id, input) => persist(projects.map((p) => p.id === id ? { ...p, ...input } : p)), deleteProject: async (id) => persist(projects.filter((p) => p.id !== id), milestones.filter((m) => m.projectId !== id)), addMilestone: async (input) => persist(projects, [{ ...input, id: `m-${Date.now()}` }, ...milestones]), updateMilestone: async (id, input) => persist(projects, milestones.map((m) => m.id === id ? { ...m, ...input } : m)), deleteMilestone: async (id) => persist(projects, milestones.filter((m) => m.id !== id)) }), [hydrated, milestones, projects]);
+  const value = useMemo<Store>(() => ({ projects, milestones, hydrated, reload, addProject: async (input) => persist([{ ...input, id: createEntityId("project") }, ...projects]), updateProject: async (id, input) => persist(projects.map((p) => p.id === id ? { ...p, ...input } : p)), deleteProject: async (id) => persist(projects.filter((p) => p.id !== id), milestones.filter((m) => m.projectId !== id)), addMilestone: async (input) => persist(projects, [{ ...input, id: createEntityId("milestone") }, ...milestones]), updateMilestone: async (id, input) => persist(projects, milestones.map((m) => m.id === id ? { ...m, ...input } : m)), deleteMilestone: async (id) => persist(projects, milestones.filter((m) => m.id !== id)) }), [hydrated, milestones, projects]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useProjects() { const value = useContext(Context); if (!value) throw new Error("useProjects must be used inside ProjectStoreProvider"); return value; }
